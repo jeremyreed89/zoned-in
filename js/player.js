@@ -282,28 +282,47 @@ function runCase(c) {
     const sc = $('.map-scroll'); sc.scrollTop = (sc.scrollHeight - sc.clientHeight) / 2;
   };
 
+  // Research tools stay available on every screen after the property is found,
+  // so cadets look things up instead of memorizing them.
+  const docsFor = (p) => [p.overlay, p.district.startsWith('PD') ? p.district : null].filter((d) => d && DOCUMENTS[d]);
+  const toolbox = () => {
+    const p = target;
+    return `<div class="toolbox"><div class="tb-label">Research tools</div><div class="tb-btns">
+      <button class="btn small" data-tool="parcel">Property</button>
+      <button class="btn small" data-tool="complaint">Complaint</button>
+      <button class="btn small" data-tool="map">Map</button>
+      <button class="btn small" data-tool="chart">Use chart</button>
+      ${docsFor(p).map((d) => `<button class="btn small" data-tool="doc" data-doc="${esc(d)}">${esc(d)}</button>`).join('')}
+    </div></div>`;
+  };
+  const wireTools = () => {
+    $$('[data-tool]').forEach((b) => b.onclick = () => {
+      const t = b.dataset.tool, p = target;
+      if (t === 'parcel') openModal(`<div class="tag">Property record</div>${parcelCard(p)}`);
+      if (t === 'complaint') openModal(`<div class="tag">311 Service Request</div><h3>${esc(c.title)}</h3><p class="complaint">${esc(c.complaint)}</p>`);
+      if (t === 'chart') openChart(p.district);
+      if (t === 'doc') openDoc(b.dataset.doc);
+      if (t === 'map') {
+        openModal(`<h3>Map</h3><div id="toolMap"></div><div id="toolPick" class="small muted" style="margin-top:.5rem">Your property is outlined in blue. Tap any parcel to look it up.</div>`);
+        const m = mountMap($('#toolMap'), { zoom: window.innerWidth < 700 ? 1.5 : 1, onTap: (q) => {
+          $('#toolPick').innerHTML = `<b>${esc(q.address)}</b> · ${esc(q.district)}${q.overlay ? ' · ' + esc(q.overlay) : ''} · ${esc(q.use)}`;
+        } });
+        m.select(p.id);
+        $('#toolMap .parcel.selected')?.scrollIntoView({ block: 'center', inline: 'center' });
+      }
+    });
+  };
+
   const research = () => {
-    const p = target, d = DISTRICTS[p.district];
+    const p = target;
     app.innerHTML = shell(`
       <ol class="steps"><li class="done">Find</li><li class="on">Research</li><li>Make your call</li></ol>
-      <div class="parcel-card">
-        <div class="pc-addr">${esc(p.address)}</div>
-        <div class="pc-row"><span>Zoning</span><b><span class="sw" style="background:${d.color}"></span>${esc(p.district)}</b></div>
-        <div class="pc-sub">${esc(d.summary)}</div>
-        <div class="pc-row"><span>Overlay / SUP</span><b>${p.overlay ? esc(p.overlay) : 'None'}</b></div>
-        <div class="pc-row"><span>Lot size</span><b>${p.lotSqFt.toLocaleString()} sq ft</b></div>
-        <div class="pc-row"><span>Observed use</span><b>${esc(p.use)}</b></div>
-      </div>
+      ${parcelCard(p)}
       <div class="complaint-mini"><b>Complaint:</b> ${esc(c.complaint)}</div>
-      <div class="research-btns">
-        <button class="btn" id="chart">Use chart</button>
-        ${p.overlay && DOCUMENTS[p.overlay] ? `<button class="btn" id="doc">Open ${esc(p.overlay)}</button>` : ''}
-        ${p.district.startsWith('PD') && DOCUMENTS[p.district] ? `<button class="btn" id="pddoc">Open ${esc(p.district)}</button>` : ''}
-      </div>
-      <button class="btn primary big" id="decide">Make my call</button>`);
-    $('#chart').onclick = () => openChart(p.district);
-    $('#doc') && ($('#doc').onclick = () => openDoc(p.overlay));
-    $('#pddoc') && ($('#pddoc').onclick = () => openDoc(p.district));
+      ${toolbox()}
+      <button class="btn primary big" id="decide">Make my call</button>
+      <p class="muted small center">The research tools stay available while you answer.</p>`);
+    wireTools();
     $('#decide').onclick = decide;
   };
 
@@ -312,8 +331,8 @@ function runCase(c) {
       <ol class="steps"><li class="done">Find</li><li class="done">Research</li><li class="on">Make your call</li></ol>
       <h3>${esc(c.address)}: what is your determination?</h3>
       <div class="vote-list">${c.decision.choices.map((k, i) => `<button class="vote" data-k="${k}"><b>${LETTERS[i]}</b> ${esc(DECISIONS[k])}</button>`).join('')}</div>
-      <button class="btn link" id="backR">‹ Back to research</button>`);
-    $('#backR').onclick = research;
+      ${toolbox()}`);
+    wireTools();
     $('.vote-list').addEventListener('click', (e) => {
       const b = e.target.closest('.vote'); if (!b) return;
       r.decision = b.dataset.k;
@@ -329,8 +348,11 @@ function runCase(c) {
   const followup = () => {
     const f = c.followup;
     app.innerHTML = shell(`
+      <div class="muted small">Follow-up · ${esc(c.address)}</div>
       <h3>${esc(f.q)}</h3>
-      <div class="vote-list">${f.choices.map((t, i) => `<button class="vote" data-i="${i}"><b>${LETTERS[i]}</b> ${esc(t)}</button>`).join('')}</div>`);
+      <div class="vote-list">${f.choices.map((t, i) => `<button class="vote" data-i="${i}"><b>${LETTERS[i]}</b> ${esc(t)}</button>`).join('')}</div>
+      ${toolbox()}`);
+    wireTools();
     $('.vote-list').addEventListener('click', async (e) => {
       const b = e.target.closest('.vote'); if (!b) return;
       r.followup = +b.dataset.i;
@@ -356,6 +378,18 @@ function runCase(c) {
   };
 
   brief();
+}
+
+function parcelCard(p) {
+  const d = DISTRICTS[p.district];
+  return `<div class="parcel-card">
+    <div class="pc-addr">${esc(p.address)}</div>
+    <div class="pc-row"><span>Zoning</span><b><span class="sw" style="background:${d.color}"></span>${esc(p.district)}</b></div>
+    <div class="pc-sub">${esc(d.summary)}</div>
+    <div class="pc-row"><span>Overlay / SUP</span><b>${p.overlay ? esc(p.overlay) : 'None'}</b></div>
+    <div class="pc-row"><span>Lot size</span><b>${p.lotSqFt.toLocaleString()} sq ft</b></div>
+    <div class="pc-row"><span>Observed use</span><b>${esc(p.use)}</b></div>
+  </div>`;
 }
 
 function openChart(district) {

@@ -279,3 +279,10 @@ body.host { min-height: 100vh; }
   .report { box-shadow: none; padding: 0; }
   body { background: #fff; }
 }
+
+/* Research toolbox (case challenge) */
+.toolbox { background: #fff; border: 1.5px dashed var(--teal); border-radius: 12px; padding: .6rem .7rem; margin: .9rem 0; }
+.tb-label { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--teal); margin-bottom: .4rem; }
+.tb-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tb-btns .btn { flex: 1 1 auto; }
+#toolMap .map-scroll { max-height: 55vh; }
