@@ -92,7 +92,7 @@ function openRoom(code) {
 
 function go(where) {
   if (where === 'lobby') return setState({ mode: 'lobby' });
-  if (where === 'quick') return picker('Pick a Quick Check', QUICK_SETS.map((s) => [s.id, `${s.title} (${s.questions.length} questions)`]), startQuick);
+  if (where === 'quick') return picker('Pick a Quick Check', QUICK_SETS.map((s) => [s.id, `${s.bonus ? '★ ' : ''}${s.title} (${s.questions.length} questions)`]), startQuick);
   if (where === 'scenario') return picker('Pick a scenario', SCENARIOS.map((s) => [s.id, s.title]), startScenario);
   if (where === 'case') return setState({ mode: 'case' });
   if (where === 'pre' || where === 'post') return setState({ mode: 'test', testId: where });

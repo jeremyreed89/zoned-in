@@ -1,3 +1,5 @@
+import { BONUS_SETS } from './bonus.js';
+
 // ============================================================
 //  QUICK CHECKS  (Kahoot-style, presenter-paced)
 //  PLACEHOLDER questions. Each set is one burst during lecture.
@@ -5,7 +7,7 @@
 //  time = seconds on the clock.
 // ============================================================
 
-export const QUICK_SETS = [
+const CORE_SETS = [
   {
     id: 'basics',
     title: 'Check 1: Zoning Basics',
@@ -67,3 +69,5 @@ export const QUICK_SETS = [
     ],
   },
 ];
+
+export const QUICK_SETS = [...CORE_SETS, ...BONUS_SETS];
