@@ -286,3 +286,5 @@ body.host { min-height: 100vh; }
 .tb-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
 .tb-btns .btn { flex: 1 1 auto; }
 #toolMap .map-scroll { max-height: 55vh; }
+
+.kv.bad { color: var(--bad); }

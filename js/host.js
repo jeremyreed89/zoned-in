@@ -362,10 +362,10 @@ function reportHTML(t) {
       <div class="kpis">
         <div class="kpi"><div class="kv">${ps.length}</div><div class="kl">Cadets trained</div></div>
         <div class="kpi"><div class="kv">${pctOf(t.matchedPre)}</div><div class="kl">Pre-Test average</div></div>
-        <div class="kpi"><div class="kv good">${pctOf(t.matchedPost)}</div><div class="kl">Post-Test average</div></div>
-        <div class="kpi"><div class="kv good">${gain == null ? '–' : (gain >= 0 ? '+' : '') + gain}</div><div class="kl">Gain (percentage points)</div></div>
+        <div class="kpi"><div class="kv ${gain == null ? '' : gain >= 0 ? 'good' : 'bad'}">${pctOf(t.matchedPost)}</div><div class="kl">Post-Test average</div></div>
+        <div class="kpi"><div class="kv ${gain == null ? '' : gain >= 0 ? 'good' : 'bad'}">${gain == null ? '–' : (gain >= 0 ? '+' : '') + gain}</div><div class="kl">Gain (percentage points)</div></div>
       </div>
-      <p class="muted small">Pre/post averages use the ${t.both.length} cadets who completed both tests.</p>
+      <p class="muted small">Pre/post averages use the ${t.both.length} cadet${t.both.length === 1 ? '' : 's'} who completed both tests.</p>
       <h3>Engagement</h3>
       <p>${quickRight.n} Quick Check answers submitted during instruction (${pct(quickRight.ok, quickRight.n)}% correct). ${caseRes.reduce((a, x) => a + x.n, 0)} hands-on zoning cases completed on the interactive map.</p>
       <h3>Hands-on case performance</h3>
